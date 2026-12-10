@@ -308,7 +308,7 @@ const setup: Draw = (k, v, act) => {
         {head('Music while you work', v.isMac ? 'How do you want to start? You can switch later.' : 'Connect your Spotify account to start.')}
         <Box gap="md" flexDirection={k.columns >= 70 ? 'row' : 'column'}>
           {v.isMac && card('Quick start', ['Ready in seconds, nothing to sign up for.', 'Plays the playlists you paste, in the Spotify app on this Mac.'], <Button key="quick" variant="primary" label="Start now" onPress={act.startQuick} />)}
-          {card('Full version', ['Finds any music you type, shows your own playlists, and can use AI picks.', 'Needs Spotify Premium and about 5 minutes, once.'], <Button key="full" variant={v.isMac ? 'secondary' : 'primary'} label="Set it up" onPress={() => act.step(1)} />)}
+          {card('Full version', ['Finds any music you type, shows your own playlists, and suggests music from your taste.', 'Needs Spotify Premium and about 5 minutes, once.'], <Button key="full" variant={v.isMac ? 'secondary' : 'primary'} label="Set it up" onPress={() => act.step(1)} />)}
         </Box>
         {problem(k, v)}
       </Box>
