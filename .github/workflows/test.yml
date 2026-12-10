@@ -1,0 +1,34 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - run: npm install --global @anthropic-ai/claude-code@2.1.341
+      # Type errors are only warnings to the validator, so look for them too.
+      - shell: bash
+        run: |
+          claude plugin validate . | tee /tmp/validate.txt
+          ! grep -q "error TS" /tmp/validate.txt
+      - run: claude plugin test .
+      - name: A malformed request does not end the sign-in helper
+        shell: bash
+        run: |
+          node scripts/callback.mjs state 43117 > /tmp/helper.txt &
+          helper=$!
+          sleep 2
+          curl -s -o /dev/null --path-as-is "http://127.0.0.1:43117//" || true
+          kill -0 "$helper"
+          kill "$helper"

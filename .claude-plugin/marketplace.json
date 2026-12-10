@@ -1,0 +1,6 @@
+{
+  "name": "auxcord",
+  "owner": { "name": "JappertjeV" },
+  "description": "Music while you work in Claude Code.",
+  "plugins": [{ "name": "auxcord", "source": "./" }]
+}

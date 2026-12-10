@@ -1,0 +1,10 @@
+{
+  "name": "auxcord",
+  "version": "0.1.0",
+  "description": "Offers music when you start working, and plays your own Spotify playlists and styles from a small bar above the message box.",
+  "author": { "name": "JappertjeV" },
+  "homepage": "https://github.com/JappertjeV/auxcord",
+  "license": "MIT",
+  "keywords": ["music", "player", "focus", "mod"],
+  "types": "./types/index.d.ts"
+}
