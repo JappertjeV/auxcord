@@ -83,12 +83,15 @@ async function fail($: EngineInterface, error: unknown) {
   if (!isPlain) $.ui.log(`unexpected ${error instanceof Error ? error.name : 'error'}`, { to: 'debug' })
   const message = isPlain ? error.message : 'Something went wrong. Check your connection and try again.'
   outcome = `✗ ${message}`
-  const { drawer } = await read($, view)
+  const { drawer, prefs } = await read($, view)
   // Outside the setup a notification says it: a line in the drawer made it jump.
   if (drawer !== 'setup') $.ui.toast(message)
+  // A login that ends goes back to Connect; after Disconnect there is no Client ID
+  // left, and a request still waiting on the old login must not skip the first choice.
+  const step = prefs.mode === 'full' && prefs.clientId !== '' ? 3 : 0
   await patch($, {
     error: drawer === 'setup' ? message : null,
-    ...(isPlain && error.kind === 'signed-out' ? { isSignedIn: false, now: null, isAsking: false, drawer: 'setup', step: 3 } : {}),
+    ...(isPlain && error.kind === 'signed-out' ? { isSignedIn: false, now: null, isAsking: false, drawer: 'setup', step } : {}),
   })
 }
 
@@ -230,7 +233,9 @@ async function isDue($: EngineInterface, everyHours: number) {
 export async function onWork($: EngineInterface) {
   const v = await sync($)
   if (!isReady(v) || v.isAsking) return
-  if ((await $.clock.now()) - checkedAt < FRESH_FOR) return
+  // Spare Spotify a look only when the last one, moments ago, saw music playing:
+  // the look at startup must not keep the question away for the first minute.
+  if ((await $.clock.now()) - checkedAt < FRESH_FOR && v.now?.isPlaying === true) return
   const { prefs } = v
   const mayAsk =
     prefs.popup !== 'never' &&
