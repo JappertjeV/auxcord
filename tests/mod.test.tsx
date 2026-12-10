@@ -27,7 +27,6 @@ type World = {
   mac: { isRunning: boolean; isPlaying: boolean; volume: number; told: string[] }
   tokenWait: Promise<void> | null
   /** Settings another session wrote since this one started. */
-  newPrefs: unknown
   toasts: string[]
   clock: ReturnType<typeof mock.clock>
 }
@@ -43,10 +42,9 @@ const world = (on: On, options: { store?: Record<string, unknown>; isSignedIn?: 
   const w: World = {
     sent: [], prompts: [], opened: [], secrets: new Map(), playing: false, status: 200, headers: {},
     tokenAnswer: { status: 200, body: { access_token: 'new-access', refresh_token: 'new-refresh', expires_in: 3600 } },
-    arp: `? (192.0.2.1) at ${ROUTER} on en0`, mac: { isRunning: true, isPlaying: false, volume: 100, told: [] }, tokenWait: null, newPrefs: null, toasts: [], clock: mock.clock(on, { now: NOW }),
+    arp: `? (192.0.2.1) at ${ROUTER} on en0`, mac: { isRunning: true, isPlaying: false, volume: 100, told: [] }, tokenWait: null, toasts: [], clock: mock.clock(on, { now: NOW }),
   }
   if (options.isSignedIn !== false) w.secrets.set('login', login(options.expiresAt ?? NOW + 3_000_000))
-  on('store.get', (_, e, next) => (e.key === 'prefs' && w.newPrefs !== null ? { value: w.newPrefs } : next(e)))
   mock.store(on, options.store ?? {})
   on('command.register', () => ({ value: { command: 'dj' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
